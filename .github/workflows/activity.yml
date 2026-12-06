@@ -1,0 +1,38 @@
+# Redraws cards/activity-*.svg (the contribution graph) every day.
+name: Update activity card
+
+on:
+  schedule:
+    - cron: "30 0 * * *" # daily
+  push:
+    branches: [main]
+    paths: ["tools/make-activity.py", ".github/workflows/activity.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: activity-card
+  cancel-in-progress: false
+
+jobs:
+  activity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Draw the card
+        env:
+          # GITHUB_TOKEN sees public activity; a PROFILE_CARDS_TOKEN secret (read:user) adds private counts.
+          GITHUB_TOKEN: ${{ secrets.PROFILE_CARDS_TOKEN || secrets.GITHUB_TOKEN }}
+        run: python3 tools/make-activity.py cards ${{ github.repository_owner }}
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cards/activity-*.svg
+          git commit -m "activity: refresh the contribution card" || exit 0
+          git pull --rebase
+          git push
