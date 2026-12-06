@@ -96,7 +96,7 @@ for name, t in THEMES.items():
 
     # ---------- buttons ----------
     for key, label, primary in [("portfolio", "Portfolio", True), ("resume", "Résumé", False),
-                                ("linkedin", "LinkedIn", False), ("x", "X  @_wickyjohn", False), ("email", "Email", False)]:
+                                ("linkedin", "LinkedIn", False), ("x", "X  @ayushhjo", False), ("email", "Email", False)]:
         BW, BH = 190, 54
         fill = t["btn"] if primary else t["card"]
         stroke = t["btn"] if primary else t["chipline"]
